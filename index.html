@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en-AU"><head><meta charset="utf-8">
+<title>Tradie toolbox</title>
+<meta name="claude:search" content="A phone-first toolbox for Australian tradies. Pick a trade, type measurements into one of 30 metric calculators (stairs, concrete, voltage drop, pipe fall, rafters, tiles and more) and save the answer to a job. Each job keeps hours with a timer, a materials list, notes and a price with GST. Looks like a yellow tape measure. Also known as a trade calculator or job book app.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1c1d1b);--ink:light-dark(#171814,#f4f3ea);--mute:light-dark(#5b5c53,#b3b3a6);--line:light-dark(#d9d8cc,#3c3d38);--well:light-dark(#f4f3ea,#282925);--tape:#ffd60a;--on:#171814;--red:light-dark(#c8201a,#ff7a6e);--ok:light-dark(#171814,#f4f3ea)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+h1,h2,h3,.big,.num{font-family:"Barlow Semi Condensed","Arial Narrow",system-ui,sans-serif;font-weight:700;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,7vw,46px)}h2{font-size:25px}h3{font-size:19px}
+p{margin:0}
+.in{max-width:1080px;margin:auto;padding-inline:max(16px,3vw)}
+/* the tape */
+.tape{background:var(--tape);color:var(--on);position:relative;padding-bottom:34px}
+.tape::after{content:"";position:absolute;inset:auto 0 0;height:22px;background:
+ repeating-linear-gradient(90deg,#171814 0 2px,transparent 2px 100px) 0 100%/100% 22px no-repeat,
+ repeating-linear-gradient(90deg,#171814 0 1px,transparent 1px 10px) 0 100%/100% 9px no-repeat,
+ repeating-linear-gradient(90deg,#171814 0 1px,transparent 1px 50px) 0 100%/100% 15px no-repeat}
+header .in{padding-block:22px 10px;display:grid;gap:14px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:0;border-radius:6px;padding:8px 16px;background:var(--well);font-weight:600}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.tape :focus-visible{outline-color:#171814}
+.go{background:var(--tape);color:var(--on)}
+.dark{background:#171814;color:#fff}
+.link{background:none;padding-inline:0;text-decoration:underline;text-underline-offset:3px}
+.del{background:none;color:var(--mute);width:44px;padding:0;flex:none;font-size:24px;line-height:1;font-weight:400}
+input,select,textarea{width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);padding:8px 12px;font-size:17px}
+.tape input{background:#fff;color:#171814;border-color:#171814}
+textarea{min-height:110px;resize:vertical}
+input[type=checkbox]{width:26px;height:26px;min-height:0;accent-color:#171814;flex:none;margin:0}
+:root[data-theme=dark] input[type=checkbox]{accent-color:var(--tape)}
+label{font-weight:500;font-size:15px;display:grid;gap:4px;align-content:end}
+.unit{position:relative}.unit input{padding-right:62px}.unit i{position:absolute;right:12px;top:12px;font-style:normal;color:var(--mute)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:16px 0 4px;scrollbar-width:none}
+.chips button{flex:none}.chips [aria-pressed=true]{background:#171814;color:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .chips [aria-pressed=true]{background:var(--tape);color:var(--on)}}
+:root[data-theme=dark] .chips [aria-pressed=true]{background:var(--tape);color:var(--on)}
+.group{padding-top:24px}
+.tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));column-gap:28px;margin-top:6px}
+.tools a,.jobs a{display:grid;gap:1px;padding:12px 0;border-bottom:1px solid var(--line);color:inherit;text-decoration:none;align-content:center;min-height:64px}
+.tools b,.jobs b{font-size:18px;font-weight:600;line-height:1.25}
+small,.mute{color:var(--mute);font-size:14.5px}
+.calc{display:grid;gap:22px;padding-top:22px}
+@media(min-width:760px){.calc{grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:36px;align-items:start}}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}.fields .w{grid-column:1/-1}
+.out{display:grid;gap:14px}
+.blade{background:var(--tape);color:var(--on);padding:16px 18px 38px;border-radius:6px;position:relative;overflow:hidden}
+.blade .big{font-size:clamp(42px,12vw,64px);overflow-wrap:anywhere}.blade .big span{font-size:.45em;margin-left:.2em}
+dl{margin:0;display:grid}dl div{display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-bottom:1px solid var(--line)}dd{margin:0;font-weight:600;text-align:right}
+.warn{color:var(--red);font-weight:600}
+svg{display:block;width:100%;height:auto;background:var(--well);border-radius:6px}
+svg text{font:600 13px Barlow,system-ui,sans-serif;fill:var(--ink)}
+.acts{display:flex;gap:10px;flex-wrap:wrap}.acts .go,.acts .dark{flex:1 1 auto}
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1.5px solid var(--ink);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+nav .in{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-block:8px}
+nav a{display:grid;place-items:center;min-height:48px;border-radius:6px;color:inherit;text-decoration:none;font-weight:600;font-size:17px}
+nav a[aria-current]{background:var(--tape);color:var(--on)}
+#run{background:#171814;color:#fff}#run .in{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:6px}#run a{color:#fff;font-weight:600}
+#run .num{font-size:24px;font-variant-numeric:tabular-nums}
+.empty{background:var(--well);border-radius:6px;padding:28px 20px;display:grid;gap:12px;justify-items:start;margin-top:22px}
+.job{display:grid;gap:34px;padding-top:22px}
+@media(min-width:860px){.job{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:44px;align-items:start}}
+section{display:grid;gap:12px}
+.row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.row .f{flex:1;display:grid;gap:4px}.row .s{display:flex;gap:6px}
+.row label{grid-auto-flow:column;justify-content:start;align-items:center;align-content:center;font-size:14px;color:var(--mute)}
+.row label input{width:86px;min-height:44px;font-size:16px;color:var(--ink)}
+.row.got .nm{text-decoration:line-through;color:var(--mute)}.row .nm{border-color:transparent;padding-inline:4px;font-weight:600;min-height:44px}
+.row .nm:hover,.row .nm:focus{border-color:var(--line)}
+.add{display:grid;grid-template-columns:minmax(0,1fr) 74px 84px;gap:8px}.add button{grid-column:1/-1}
+.clock{font-size:46px;font-variant-numeric:tabular-nums}
+.tot dd{font-variant-numeric:tabular-nums}.tot div:last-child{border:0}.tot div:last-child dt,.tot div:last-child dd{font:700 26px "Barlow Semi Condensed","Arial Narrow",sans-serif}
+dialog{border:0;border-radius:8px;padding:20px;width:min(440px,calc(100vw - 32px));background:var(--bg);color:var(--ink)}dialog::backdrop{background:#000a}
+dialog form{display:grid;gap:14px}.chk{display:flex;align-items:center;gap:10px}
+#toast{position:fixed;left:50%;translate:-50% 0;bottom:calc(84px + env(safe-area-inset-bottom,0px));background:#171814;color:#fff;border:1px solid #55564f;border-radius:6px;padding:4px 16px;display:flex;gap:14px;align-items:center;min-height:48px;width:max-content;max-width:calc(100vw - 32px);z-index:9}
+#toast button{background:none;color:var(--tape);padding:0}
+footer{padding:36px 0 8px}
+</style></head><body>
+<div id="run" hidden><div class="in"><a id="runjob" href="#jobs"></a><span class="num" id="runt"></span><button class="go" id="runstop">Stop</button></div></div>
+<main id="app"></main>
+<nav aria-label="Main"><div class="in"><a href="#tools" id="n1">Tools</a><a href="#jobs" id="n2">Jobs</a></div></nav>
+<dialog id="dlg" aria-labelledby="dlgh"></dialog>
+<div id="toast" role="status" hidden></div>
+
+<!-- Calculators: pure maths, no page code, so they can move straight into a phone app. -->
+<script id="calcs">
+const r=(n,d=0)=>Number(n).toLocaleString('en-AU',{maximumFractionDigits:d,minimumFractionDigits:0});
+const up=x=>Math.ceil(x-1e-9), rad=d=>d*Math.PI/180;
+// R at 20 °C in ohm/km (IEC 60228 class 2; 1 and 1.5 mm² to match Australian cable data)
+const CU={1:21.2,1.5:13.6,2.5:7.41,4:4.61,6:3.08,10:1.83,16:1.15,25:.727,35:.524,50:.387,70:.268,95:.193,120:.153};
+const AL={16:1.91,25:1.2,35:.868,50:.641,70:.443,95:.32,120:.253};
+const mvam=(s,mat,ph)=>{const R=(mat=='al'?AL:CU)[s]*(1+(mat=='al'?.00403:.00393)*55),X=ph=='dc'?0:.08;return Math.hypot(R,X)*(ph=='3'?Math.sqrt(3):2)};
+const PH=[['1','Single phase'],['3','Three phase'],['dc','DC']],MAT=[['cu','Copper'],['al','Aluminium']];
+const bags=(m3,y)=>up(m3*1000/y);
+const UNITS={Length:{mm:.001,cm:.01,m:1,inch:.0254,foot:.3048,yard:.9144},Area:{'m²':1,'sq ft':.09290304,square:9.290304,hectare:1e4,acre:4046.8564},Volume:{litre:.001,'m³':1,'cubic ft':.028316847,'cubic yd':.76455486,'US gallon':.003785412,'UK gallon':.00454609},Weight:{kg:1,tonne:1000,lb:.45359237},Pressure:{kPa:1,bar:100,psi:6.894757,'m of water':9.80665,'inch of water':.249089},Power:{kW:1,hp:.745699872,'BTU/h':.000293071,'ton of cooling':3.516853},Flow:{'L/s':1,'L/min':1/60,'m³/h':1/3.6,CFM:.471947},Temperature:{'°C':1,'°F':1}};
+const sum=s=>{ // + - x / with brackets
+  const t=String(s).replace(/[x×]/gi,'*').replace(/÷/g,'/').replace(/mm|,/g,'').match(/\d*\.?\d+|[-+*/()]|\S/g)||[];let i=0;
+  const bad=()=>{throw 0},atom=()=>{const c=t[i++];if(c=='('){const v=add();if(t[i++]!=')')bad();return v}if(c=='-')return -atom();return /^\d*\.?\d+$/.test(c)?+c:bad()},
+  mul=()=>{let v=atom();while(t[i]=='*'||t[i]=='/')v=t[i++]=='*'?v*atom():v/atom();return v},
+  add=()=>{let v=mul();while(t[i]=='+'||t[i]=='-')v=t[i++]=='+'?v+mul():v-mul();return v};
+  const v=add();if(i<t.length||!isFinite(v))bad();return v};
+const packCuts=(text,stock,kerf)=>{
+  const cuts=[];for(const p of text.split(/[\n,;]+/)){const s=p.trim();if(!s)continue;
+    const m=s.match(/^(\d+)\s*[x×@]\s*(\d+\.?\d*)\s*(?:mm)?$/i)||s.match(/^()(\d+\.?\d*)\s*(?:mm)?$/i);if(!m)return{err:`Can't read “${s}”. Write it like 4 x 850.`};
+    const n=+(m[1]||1),l=+m[2];if(n>500)return{err:'Keep it to 500 of each length.'};if(!l)return{err:'A cut can\'t be 0 mm.'};if(l>stock)return{err:`${r(l)} mm is longer than your stock length.`};for(let k=0;k<n;k++)cuts.push(l)}
+  cuts.sort((a,b)=>b-a);const bins=[];
+  for(const c of cuts){let b=bins.find(b=>b.left>=c);if(!b)bins.push(b={left:stock,cuts:[]});b.cuts.push(c);b.left-=c+kerf}
+  bins.forEach(b=>b.left=Math.max(0,b.left));return{bins,used:cuts.reduce((a,c)=>a+c,0)}};
+const COL=['Black','Brown','Red','Orange','Yellow','Green','Blue','Violet','Grey','White'],HEX=['#111','#7a4019','#d3211b','#f0781e','#f4d21c','#2c8c3c','#2257c4','#7d3cb5','#888','#fff'];
+const N=(k,l,u,d,o)=>({k,l,u,d,...o}),S=(k,l,opts,d,o)=>({k,l,opts,d,...o});
+const YIELD=N('y','Mix per 20 kg bag','L',9);
+const TOOLS=[
+// Any trade
+{id:'tape-sum',t:'Any trade',n:'Tape add-up',b:'Add, take away and multiply measurements',f:[{k:'e',l:'Your sum in mm',text:1,d:'2400 + 1185 - 2 x 45'}],
+ c(v){try{const x=sum(v.e);return{l:'Total',v:r(x,1),u:'mm',rows:[['In metres',r(x/1000,4)+' m'],['Half (centre mark)',r(x/2,1)+' mm'],['In inches',r(x/25.4,2)+' in']]}}catch{return{err:'Write it like 2400 + 1185 - 2 x 45'}}}},
+{id:'square-up',t:'Any trade',n:'Square-up check',b:'The diagonal that makes a corner square',f:[N('a','One side','mm',3600),N('b','Other side','mm',2400)],
+ c(v){const d=Math.hypot(v.a,v.b);return{l:'Diagonal should be',v:r(d),u:'mm',rows:[['Quick 3-4-5 check','Mark 600 and 800, diagonal 1,000 mm'],['Angle at the long side',r(Math.atan(Math.min(v.a,v.b)/Math.max(v.a,v.b))*180/Math.PI,1)+'°']]}}},
+{id:'even-spacing',t:'Any trade',n:'Even spacing',b:'Balusters, battens, screws, downlights',f:[N('w','Total opening','mm',2400),N('i','Width of each item','mm',42),N('g','Largest gap allowed','mm',120)],
+ c(v){if(v.i>=v.w)return{err:'The item is wider than the opening.'};const n=Math.max(0,up((v.w-v.g)/(v.i+v.g))),g=(v.w-n*v.i)/(n+1);return{l:'Gap between each',v:r(g,1),u:'mm',mat:n?[`Balusters or battens, ${r(v.i)} mm wide`,n]:0,rows:[['Items needed',n],['First item starts at',r(g,1)+' mm'],['Centre to centre',r(g+v.i,1)+' mm']],note:'For balustrades, a 125 mm ball must not fit through any gap.',d:{k:'gap',n,g,...v}}}},
+{id:'converter',t:'Any trade',n:'Unit converter',b:'Inches, psi, acres, BTU, °F and more',f:[N('v','Amount','',1,{neg:1}),S('u','Unit',Object.values(UNITS).flatMap(o=>Object.keys(o).map(k=>[k,k])),'inch')],
+ c(v){const set=Object.values(UNITS).find(o=>v.u in o);if(v.u[0]=='°'){const c=v.u=='°C',x=c?v.v*1.8+32:(v.v-32)/1.8;return{l:r(v.v,3)+' '+v.u+' is',v:r(x,1),u:c?'°F':'°C',rows:[]}}
+  const o=Object.keys(set).filter(k=>k!=v.u).map(k=>[k,Number((v.v*set[v.u]/set[k]).toPrecision(6)).toLocaleString('en-AU',{maximumFractionDigits:6})]);return{l:`${r(v.v,3)} ${v.u} is`,v:o[0][1],u:o[0][0],rows:o.slice(1)}}},
+{id:'price-up',t:'Any trade',n:'Price with markup and GST',b:'What to charge from what it cost',f:[N('c','Your cost, before GST','$',850),N('m','Markup','%',20,{zero:1}),S('g','GST',[['1','Add 10% GST'],['0','Not registered']],'1')],
+ c(v){const e=v.c*(1+v.m/100),g=v.g=='1'?e*.1:0,$=x=>'$'+x.toLocaleString('en-AU',{minimumFractionDigits:2,maximumFractionDigits:2});return{l:'Charge',v:$(e+g),u:'',rows:[['Price before GST',$(e)],['GST',$(g)],['Your profit',$(e-v.c)],['Margin on the price',r((e-v.c)/e*100,1)+'%']]}}},
+// Carpentry
+{id:'stairs',t:'Carpentry',n:'Stairs',b:'Risers, goings, run and stringer length',f:[N('h','Floor to floor height','mm',2700),N('g','Going (tread depth)','mm',250),N('n','Number of risers','',null,{opt:1,ph:'Auto'})],
+ c(v){const n=v.n?Math.max(1,Math.round(v.n)):Math.max(2,up(v.h/180)),R=v.h/n,run=(n-1)*v.g,s=2*R+v.g,bad=[];if(R>190||R<115)bad.push('riser must be 115 to 190 mm');if(v.g<240||v.g>355)bad.push('going must be 240 to 355 mm');if(s<550||s>700)bad.push('2 × riser + going must be 550 to 700 mm');if(n>18)bad.push('no more than 18 risers in one flight');if(n<2)bad.push('at least 2 risers in a flight');
+  return{l:`${n} risers, each`,v:r(R,1),u:'mm',warn:bad.length?'Outside the NCC limits for house stairs: '+bad.join('; ')+'.':'',rows:[['Treads',n-1],['Total run',r(run)+' mm'],['2 × riser + going',r(s)+' mm'],['Stair angle',r(Math.atan(R/v.g)*180/Math.PI,1)+'°'],['Stringer, about',r(Math.hypot(run,v.h))+' mm']],note:'Checked against NCC limits for straight stairs in houses. Measure height to finished floor levels.',d:{k:'stair',n,R,g:v.g,run,h:v.h}}}},
+{id:'rafter',t:'Carpentry',n:'Rafter and roof pitch',b:'Rafter length, rise and cut angles',f:[N('s','Building span','mm',7200),N('p','Roof pitch','°',22.5,{max:80}),N('o','Overhang, level','mm',450,{zero:1}),N('t','Ridge board','mm',35,{zero:1})],
+ c(v){if(v.t>=v.s)return{err:'The ridge board is wider than the span.'};const a=rad(v.p),run=(v.s-v.t)/2,L=run/Math.cos(a),o=v.o/Math.cos(a);return{l:'Rafter length',v:r(L+o),u:'mm',rows:[['Ridge to outside of wall',r(L)+' mm'],['Overhang along rafter',r(o)+' mm'],['Rise over the wall',r(run*Math.tan(a))+' mm'],['Plumb cut',r(v.p,1)+'°'],['Level (seat) cut',r(90-v.p,1)+'°']],note:'Length along the rafter, before you allow for the birdsmouth.',d:{k:'raf',p:v.p,L:L+o,rise:run*Math.tan(a),s:v.s}}}},
+{id:'cut-list',t:'Carpentry',n:'Cut list',b:'How many lengths to buy, and how to cut them',f:[{k:'c',l:'Cuts, one size per line',area:1,d:'4 x 850\n6 x 1200\n2 x 2100'},N('s','Stock length','mm',5400),N('k','Saw cut','mm',3,{zero:1})],
+ c(v){const p=packCuts(v.c,v.s,v.k);if(p.err)return p;if(!p.bins.length)return{err:'Add a cut, like 4 x 850.'};const n=p.bins.length;return{l:`Buy at ${r(v.s/1000,2)} m`,v:n,u:n==1?'length':'lengths',mat:[`Lengths at ${r(v.s/1000,2)} m`,n],rows:[...p.bins.slice(0,40).map((b,i)=>['Length '+(i+1)+': '+b.cuts.map(c=>r(c)).join(' + '),r(b.left)+' left']),['Offcuts and waste',r((1-p.used/(n*v.s))*100)+'%']]}}},
+{id:'decking',t:'Carpentry',n:'Decking',b:'Boards, lineal metres, joists and screws',f:[N('l','Length, along boards','m',5),N('w','Width, across boards','m',3),N('b','Board width','mm',90),N('g','Gap','mm',4,{zero:1}),N('j','Joist spacing','mm',450),N('x','Waste','%',10,{zero:1})],
+ c(v){const n=up((v.w*1000+v.g)/(v.b+v.g)),j=up(v.l*1000/v.j)+1,lm=n*v.l*(1+v.x/100);return{l:'Decking to buy',v:r(lm,1),u:'lineal m',mat:[`Decking ${r(v.b)} mm (lineal m)`,up(lm)],rows:[['Rows of boards',n],['Joists',j],['Joist timber',r(j*v.w,1)+' m'],['Screws, 2 per joist',r(n*j*2)],['Deck area',r(v.l*v.w,2)+' m²']]}}},
+{id:'wall-frame',t:'Carpentry',n:'Wall frame',b:'Studs, plates and noggins',f:[N('l','Wall length','m',4.8),N('h','Wall height','mm',2400),N('s','Stud spacing','mm',450),N('t','Timber thickness','mm',45),N('n','Rows of noggins','',1,{zero:1}),N('e','Extra studs for openings and corners','',2,{zero:1})],
+ c(v){const s=up(v.l*1000/v.s)+1,t=Math.round(v.e)+s,sl=v.h-2*v.t;if(sl<=0)return{err:'The wall is shorter than its plates.'};return{l:'Studs',v:t,u:'',mat:[`Studs at ${r(sl)} mm`,t],rows:[['Cut studs to',r(sl)+' mm'],['Top and bottom plate',r(v.l*2,1)+' m'],['Noggins',r((s-1)*Math.round(v.n))+' at about '+r(v.s-v.t)+' mm'],['Total timber',r(t*sl/1000+v.l*2+(s-1)*Math.round(v.n)*(v.s-v.t)/1000,1)+' m']],note:'Single top plate. Lintels and bracing are not included.'}}},
+// Concrete and brick
+{id:'slab',t:'Concrete and brick',n:'Slab or footing',b:'Cubic metres and bags of concrete',f:[N('l','Length','m',6),N('w','Width','m',3),N('d','Thickness','mm',100),N('x','Waste','%',10,{zero:1}),YIELD],
+ c(v){const m=v.l*v.w*v.d/1000,o=m*(1+v.x/100);return{l:'Concrete to order',v:r(o,2),u:'m³',mat:o>1?['Concrete (m³)',Number(o.toFixed(2))]:['Concrete mix 20 kg bags',bags(o,v.y)],rows:[['Without waste',r(m,2)+' m³'],['20 kg bags instead',r(bags(o,v.y))],['Area',r(v.l*v.w,2)+' m²'],['Weight, about',r(m*2.4,1)+' t']],note:'Bag mixes vary. Check the yield printed on yours and change it above.'}}},
+{id:'post-holes',t:'Concrete and brick',n:'Post holes',b:'Bags per hole and for the lot',f:[N('n','Number of holes','',8),N('d','Hole diameter','mm',300),N('h','Concrete depth','mm',600),N('p','Post size, square','mm',90,{zero:1}),YIELD],
+ c(v){const a=Math.PI*v.d*v.d/4-v.p*v.p;if(a<=0||v.p*Math.SQRT2>v.d)return{err:'The post doesn\'t fit in that hole.'};const L=a*v.h/1e6,t=L*Math.round(v.n);return{l:'Concrete mix, 20 kg each',v:bags(t/1000,v.y),u:'bags',mat:['Concrete mix 20 kg bags',bags(t/1000,v.y)],rows:[['Each hole',r(L,1)+' L, '+r(L/v.y,1)+' bags'],['All holes',r(t/1000,2)+' m³']],note:'No waste allowed for. Rough holes take more.'}}},
+{id:'bricks',t:'Concrete and brick',n:'Bricks and blocks',b:'How many for a wall',f:[N('l','Wall length','m',6),N('h','Wall height','m',2.4),N('o','Openings to take out','m²',0,{zero:1}),N('a','Brick length','mm',230),N('b','Brick height','mm',76),N('j','Mortar joint','mm',10,{zero:1}),N('x','Waste','%',5,{zero:1})],
+ c(v){const A=v.l*v.h-v.o;if(A<=0)return{err:'The openings are bigger than the wall.'};const p=1e6/((v.a+v.j)*(v.b+v.j)),n=up(A*p*(1+v.x/100));return{l:'Bricks to order',v:r(n),u:'',mat:[`Bricks ${r(v.a)} × ${r(v.b)}`,n],rows:[['Per square metre',r(p,1)],['Courses',up(v.h*1000/(v.b+v.j))],['Wall area',r(A,2)+' m²']],note:'Single skin. Double it for double brick. For a 390 × 190 block, change the sizes above.'}}},
+// Electrical
+{id:'ohms-law',t:'Electrical',n:'Volts, amps, ohms, watts',b:'Fill in any two to get the rest',f:[N('V','Volts','V',230,{opt:1}),N('I','Amps','A',null,{opt:1}),N('R','Ohms','Ω',null,{opt:1}),N('P','Watts','W',2400,{opt:1})],
+ c({V,I,R,P}){const g=[V,I,R,P].filter(x=>x).length;if(g!=2)return{err:g<2?'Fill in any two.':'Clear '+(g-2)+' so only two are filled in.'};const had={V,I,R,P};
+  if(V&&I){R=V/I;P=V*I}else if(V&&R){I=V/R;P=V*I}else if(V&&P){I=P/V;R=V/I}else if(I&&R){V=I*R;P=V*I}else if(I&&P){V=P/I;R=V/I}else{I=Math.sqrt(P/R);V=I*R}
+  const a=[['V','Volts',V,'V'],['I','Amps',I,'A'],['R','Ohms',R,'Ω'],['P','Watts',P,'W']].filter(x=>!had[x[0]]);return{l:a[0][1],v:r(a[0][2],2),u:a[0][3],rows:[[a[1][1],r(a[1][2],2)+' '+a[1][3]]],note:'For DC and resistive AC loads like heaters.'}}},
+{id:'voltage-drop',t:'Electrical',n:'Voltage drop',b:'Volts lost along a cable run',f:[S('p','Supply',PH,'1'),N('V','Voltage','V',230),N('I','Load','A',20),N('L','Run, one way','m',35),S('s','Cable size',Object.keys(CU).sort((a,b)=>a-b).map(k=>[k,k+' mm²']),'4'),S('m','Conductor',MAT,'cu'),N('x','Largest drop allowed','%',5)],
+ c(v){if(v.m=='al'&&!AL[v.s])return{err:'Aluminium starts at 16 mm² here.'};const k=mvam(v.s,v.m,v.p),d=k*v.I*v.L/1000,pc=d/v.V*100;return{l:'Voltage drop',v:r(pc,2),u:'%',warn:pc>v.x?`Over your ${r(v.x,1)}% limit.`:'',rows:[['Volts lost',r(d,2)+' V'],['Volts at the load',r(v.V-d,1)+' V'],['Cable drop',r(k,2)+' mV/A·m'],['Longest run at this limit',r(Math.floor(v.x/100*v.V*1000/(k*v.I)))+' m']],note:'Conductor at 75 °C. Three phase uses 400 V. The limit is for the whole path from the point of supply, so count the mains and submains too.'}}},
+{id:'cable-size',t:'Electrical',n:'Cable size for a long run',b:'Smallest cable that stays under the drop',f:[S('p','Supply',PH,'1'),N('V','Voltage','V',230),N('I','Load','A',32),N('L','Run, one way','m',50),S('m','Conductor',MAT,'cu'),N('x','Largest drop allowed','%',3)],
+ c(v){const s=Object.keys(v.m=='al'?AL:CU).map(Number).sort((a,b)=>a-b),ok=s.find(z=>mvam(z,v.m,v.p)*v.I*v.L/10/v.V<=v.x);if(!ok)return{err:'Bigger than 120 mm². This one needs a proper design.'};const pc=z=>r(mvam(z,v.m,v.p)*v.I*v.L/10/v.V,2)+'%',i=s.indexOf(ok);return{l:'Smallest for voltage drop',v:ok,u:'mm²',warn:'Voltage drop only. Check current rating, install method and protection in AS/NZS 3008 and 3000 before you pick a cable.',rows:[['Drop at '+ok+' mm²',pc(ok)],...(i?[['Drop at '+s[i-1]+' mm²',pc(s[i-1])+', too much']]:[]),...(s[i+1]?[['Drop at '+s[i+1]+' mm²',pc(s[i+1])]]:[])]}}},
+{id:'load-amps',t:'Electrical',n:'Load current',b:'kW to amps and kVA',f:[N('k','Output power','kW',7.5),S('p','Supply',PH,'3'),N('V','Voltage','V',400),N('f','Power factor','',.85,{max:1}),N('e','Efficiency','%',90,{max:100})],
+ c(v){const pf=v.p=='dc'?1:v.f,P=v.k*1000/(v.e/100),I=P/(v.V*pf*(v.p=='3'?Math.sqrt(3):1));return{l:'Full-load current',v:r(I,1),u:'A',rows:[['Input power',r(P/1000,2)+' kW'],['Apparent power',r(P/pf/1000,2)+' kVA']],note:'For heaters set power factor to 1 and efficiency to 100. Motors draw several times this at start. Use the nameplate amps if you have them.'}}},
+{id:'conduit-fill',t:'Electrical',n:'Conduit fill',b:'Will the cables fit?',f:[N('d','Conduit inside diameter','mm',21.3),N('a','Cable diameter','mm',6),N('n','How many','',3),N('b','Second cable diameter','mm',null,{opt:1,ph:'None'}),N('m','How many','',null,{opt:1,ph:'0'})],
+ c(v){const n=Math.round(v.n),m=v.b&&v.m?Math.round(v.m):0,t=n+m,f=(n*v.a*v.a+m*(v.b||0)**2)/(v.d*v.d)*100,g=t==1?50:t==2?33:40;if(Math.max(v.a,m?v.b:0)>=v.d)return{err:'That cable is fatter than the conduit.'};return{l:'Conduit filled',v:r(f,1),u:'%',warn:f>g?`Over the usual ${g}% for ${t} cable${t==1?'':'s'}. Go up a size.`:'',rows:[['Usual limit for '+t+' cable'+(t==1?'':'s'),g+'%'],['Smallest inside diameter',r(Math.sqrt((n*v.a*v.a+m*(v.b||0)**2)/(g/100)),1)+' mm']],note:'Use real cable and conduit diameters from the maker. Long runs and bends need more room.'}}},
+{id:'conduit-bend',t:'Electrical',n:'Conduit offset bend',b:'Where to put your two marks',f:[N('h','Offset height','mm',150),S('a','Bend angle',[['10','10°'],['15','15°'],['22.5','22.5°'],['30','30°'],['45','45°'],['60','60°']],'30')],
+ c(v){const a=rad(+v.a),d=v.h/Math.sin(a);return{l:'Between marks',v:r(d),u:'mm',rows:[['Conduit shortens by',r(v.h*Math.tan(a/2))+' mm'],['Multiplier',r(1/Math.sin(a),2)]],d:{k:'bend',h:v.h,m:d,a:+v.a}}}},
+{id:'resistor',t:'Electrical',n:'Resistor colours',b:'Four-band resistor value',f:[S('a','Band 1',COL.slice(1).map((c,i)=>[i+1+'',c]),'4'),S('b','Band 2',COL.map((c,i)=>[i+'',c]),'7'),S('m','Band 3, multiplier',[...COL.map((c,i)=>[i+'',c]),['-1','Gold'],['-2','Silver']],'2'),S('t','Band 4, tolerance',[['5','Gold, 5%'],['10','Silver, 10%'],['1','Brown, 1%'],['2','Red, 2%'],['20','None, 20%']],'5')],
+ c(v){const x=(+v.a*10+ +v.b)*10**+v.m,f=x=>x>=1e6?r(x/1e6,3)+' MΩ':x>=1e3?r(x/1e3,3)+' kΩ':r(x,3)+' Ω',[q,u]=f(x).split(' ');return{l:'Resistance',v:q,u,rows:[['Lowest',f(x*(1-v.t/100))],['Highest',f(x*(1+v.t/100))]],d:{k:'res',...v}}}},
+// Plumbing
+{id:'pipe-fall',t:'Plumbing',n:'Pipe fall',b:'How far a drain drops over its run',f:[N('l','Pipe run','m',12),S('g','Grade',[40,50,60,80,100,120,150,200].map(x=>[x+'',`1 in ${x} (${r(100/x,2)}%)`]),'60'),N('s','Depth at the start','mm',300,{zero:1})],
+ c(v){const f=v.l*1000/v.g;return{l:'Total fall',v:r(f),u:'mm',rows:[['Fall per metre',r(1000/v.g,1)+' mm'],['Depth at the end',r(+v.s+f)+' mm'],['Over a 1.2 m level',r(1200/v.g,1)+' mm']],note:'1 in 60 is the usual minimum for a 100 mm house drain. Smaller pipes need more. Check AS/NZS 3500.2 for your size.'}}},
+{id:'pipe-volume',t:'Plumbing',n:'Water in a pipe',b:'Litres and weight',f:[N('d','Inside diameter','mm',100),N('l','Length','m',20)],
+ c(v){const L=Math.PI*(v.d/1000)**2/4*v.l*1000;return{l:'Holds',v:r(L,1),u:'L',rows:[['Litres per metre',r(L/v.l,2)],['Water weight',r(L,1)+' kg']]}}},
+{id:'pipe-offset',t:'Plumbing',n:'Pipe offset',b:'Cut length between two elbows',f:[N('h','Offset up or down','mm',300,{zero:1}),N('w','Offset sideways','mm',0,{zero:1}),S('a','Fitting angle',[['15','15°'],['22.5','22.5°'],['30','30°'],['45','45°'],['60','60°'],['88','88°']],'45'),N('t','Take off per fitting','mm',25,{zero:1})],
+ c(v){const o=Math.hypot(v.h,v.w);if(!o)return{err:'Enter an offset.'};const t=o/Math.sin(rad(+v.a)),c=t-2*v.t;if(c<=0)return{err:'The fittings take up the whole offset.'};return{l:'Cut pipe to',v:r(c),u:'mm',rows:[['Travel, centre to centre',r(t)+' mm'],['Run',r(o/Math.tan(rad(+v.a)))+' mm'],['True offset',r(o)+' mm']],note:'Take off is from the fitting\'s centre to where the pipe stops.'}}},
+{id:'heat-water',t:'Plumbing',n:'Hot water heat-up time',b:'How long until the tank is hot',f:[N('l','Tank size','L',250),N('k','Element','kW',3.6),N('a','Cold water','°C',18,{zero:1}),N('b','Heat to','°C',60)],
+ c(v){if(v.b<=v.a)return{err:'Heat to a higher temperature than the cold water.'};const k=v.l*4.186*(v.b-v.a)/3600,h=k/v.k,m=Math.round(h*60);return{l:'Heats up in',v:Math.floor(m/60)+' h '+m%60,u:'min',rows:[['Energy used',r(k,1)+' kWh']],note:'No heat loss counted. For a heat pump, enter its heating output in kW.'}}},
+// Air con
+{id:'room-cooling',t:'Air con',n:'Room cooling size',b:'Rough kW for a split system',f:[N('a','Floor area','m²',25),N('h','Ceiling height','m',2.4),S('q','Room',[['110','Shaded, well insulated'],['135','Average'],['165','Hot: west sun or big glass'],['200','Poor insulation, top floor']],'135')],
+ c(v){const k=v.a*v.q*v.h/2.4/1000;return{l:'About',v:r(k,1),u:'kW cooling',rows:[['Likely range',r(k*.85,1)+' to '+r(k*1.15,1)+' kW'],['In BTU/h',r(Math.round(k*3412/100)*100)]],note:`Rule of thumb at ${v.q} W per m². Do a proper heat load before you quote or order.`}}},
+{id:'duct-size',t:'Air con',n:'Duct size',b:'Round and rectangular duct for an airflow',f:[N('q','Airflow','L/s',200),N('v','Air speed','m/s',4),N('h','Rectangular duct height','mm',200)],
+ c(v){const A=v.q/1000/v.v,d=Math.sqrt(4*A/Math.PI)*1000,std=[100,125,150,200,250,300,350,400,450,500,550,600].find(x=>x>=d-.5);return{l:'Round duct, at least',v:r(d),u:'mm',rows:[['Next common size',std?std+' mm':'Over 600 mm'],...(std?[['Speed in that size',r(v.q/1000/(Math.PI*(std/1000)**2/4),1)+' m/s']]:[]),['Rectangular, same speed',r(up(A*1e6/v.h))+' × '+r(v.h)+' mm']],note:'Sized on air speed only. Check pressure drop too, as flexible duct loses more.'}}},
+{id:'superheat',t:'Air con',n:'Superheat and subcooling',b:'From your gauge and pipe temperatures',f:[S('m','Working out',[['h','Superheat (suction line)'],['c','Subcooling (liquid line)']],'h',{w:1}),N('s','Saturation temperature','°C',5,{neg:1}),N('p','Pipe temperature','°C',11,{neg:1})],
+ c(v){const x=v.m=='h'?v.p-v.s:v.s-v.p;return{l:v.m=='h'?'Superheat':'Subcooling',v:r(x,1),u:'K',warn:x<0?'Negative. Check your readings and which line you\'re on.':'',rows:[],note:'Read saturation temperature off your gauge for the right refrigerant. Compare with the target on the unit\'s data plate.'}}},
+// Finishing
+{id:'paint',t:'Finishing',n:'Paint',b:'Litres for walls and ceilings',f:[N('p','Distance around the room','m',16),N('h','Wall height','m',2.4),N('c','Ceiling area, if painting it','m²',0,{zero:1}),N('o','Doors and windows','m²',4,{zero:1}),N('n','Coats','',2),N('s','Coverage per litre','m²',14)],
+ c(v){const A=v.p*v.h-v.o+v.c;if(A<=0)return{err:'The openings are bigger than the walls.'};const L=A*v.n/v.s;return{l:'Paint needed',v:r(up(L*10)/10,1),u:'L',mat:['Paint (L)',up(L)],rows:[['Area, one coat',r(A,1)+' m²'],['4 L tins',up(L/4)],['10 L tins',up(L/10)]],note:'Coverage is printed on the tin. Bare plaster and rough walls drink more.'}}},
+{id:'tiles',t:'Finishing',n:'Tiles',b:'Tiles and boxes, with waste',f:[N('a','Area','m²',12),N('w','Waste','%',10,{zero:1}),N('l','Tile length','mm',600),N('b','Tile width','mm',300),N('j','Grout joint','mm',3,{zero:1}),N('n','Tiles per box','',8)],
+ c(v){const n=up(v.a*1e6/((v.l+v.j)*(v.b+v.j))*(1+v.w/100)),x=up(n/v.n);return{l:'Tiles',v:r(n),u:'',mat:[`Tiles ${r(v.l)} × ${r(v.b)} (boxes)`,x],rows:[['Boxes',r(x)],['Left over in the last box',x*Math.round(v.n)-n],['Per square metre',r(1e6/((v.l+v.j)*(v.b+v.j)),1)]],note:'Use about 15% waste for diagonal or herringbone.'}}},
+{id:'plasterboard',t:'Finishing',n:'Plasterboard',b:'Sheets for walls and ceiling',f:[N('p','Distance around the room','m',16),N('h','Wall height','m',2.4),N('c','Ceiling area','m²',16,{zero:1}),N('l','Sheet length','mm',3600),N('b','Sheet width','mm',1200),N('x','Waste','%',10,{zero:1})],
+ c(v){const A=v.p*v.h+v.c,n=up(A*(1+v.x/100)/(v.l*v.b/1e6));return{l:'Sheets',v:n,u:'',mat:[`Plasterboard ${r(v.l)} × ${r(v.b)}`,n],rows:[['Area to cover',r(A,1)+' m²'],['One sheet covers',r(v.l*v.b/1e6,2)+' m²']],note:'By area. Openings are left in, as the cut-outs are usually waste.'}}},
+];
+const read=(t,raw)=>{const v={};for(const f of t.f){let x=raw[f.k]??f.d;if(f.opts){v[f.k]=f.opts.some(o=>o[0]==x)?x:f.d;continue}if(f.text||f.area){v[f.k]=String(x??'');continue}
+  const s=String(x??'').replace(/[, ]/g,'');if(s===''){if(f.opt){v[f.k]=null;continue}return{err:`Fill in “${f.l}”.`}}
+  const n=/^-?(\d+\.?\d*|\.\d+)$/.test(s)?+s:NaN;if(isNaN(n))return{err:`“${f.l}” needs to be a number.`};if(!f.neg&&(n<0||(n==0&&!f.zero)))return{err:`“${f.l}” needs to be more than 0.`};if(f.max&&n>f.max)return{err:`“${f.l}” can be ${f.max} at most.`};v[f.k]=n}return{v}};
+const work=(t,raw)=>{const x=read(t,raw);return x.err?x:t.c(x.v)};
+if(typeof module!='undefined')module.exports={TOOLS,work,mvam,sum,packCuts};
+</script>
+
+<script>
+{
+const $=i=>document.getElementById(i),app=$('app'),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const ls={get(k,d){try{return JSON.parse(localStorage.getItem('tt-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('tt-'+k,JSON.stringify(v));return true}catch{return false}}};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6),money=n=>'$'+n.toLocaleString('en-AU',{minimumFractionDigits:2,maximumFractionDigits:2});
+const day=(d=new Date())=>[d.getFullYear(),d.getMonth()+1,d.getDate()].map(x=>String(x).padStart(2,'0')).join('-');
+const nice=s=>{const[y,m,d]=s.split('-');return new Date(y,m-1,d).toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'})};
+const num=s=>{const n=parseFloat(String(s).replace(/[,$ ]/g,''));return n>0&&isFinite(n)?n:0};
+let inputs=ls.get('inputs',{}),recent=ls.get('recent',[]),jobs=ls.get('jobs',{}),trade='All',q='',drafts={},where='device',lsOK=true;
+
+/* Saving: every change goes to this phone first, then to the signed-in account. Newest copy of a job wins. */
+let col=null,busy={},tm={};
+const push=id=>{if(!col||!jobs[id])return;clearTimeout(tm[id]);tm[id]=setTimeout(async()=>{if(busy[id])return push(id);const j=jobs[id];if(!j.dirty)return;busy[id]=1;
+  try{const{dirty,...d}=j;await col.doc(id).set(JSON.parse(JSON.stringify(d)));if(jobs[id].updated===d.updated){delete jobs[id].dirty;ls.set('jobs',jobs)}where='account'}catch{where='error';setTimeout(()=>push(id),15000)}busy[id]=0;status()},700)};
+const save=j=>{j.updated=Math.max(Date.now(),(j.updated||0)+1);j.dirty=1;jobs[j.id]=j;lsOK=ls.set('jobs',jobs);push(j.id);status();bar()};
+const status=()=>{const e=$('where');if(e)e.textContent=where=='account'?'Saved to your account.':where=='error'?'No connection. Saved on this phone, will sync when you\'re back.':lsOK?'Saved on this phone only.':'This browser is blocking saving. Your jobs will be lost when you close the page.'};
+/* Update in place, so an open job page never saves over a newer copy. */
+const take=n=>{const j=jobs[n.id];if(j){delete j.dirty;Object.assign(j,n)}else jobs[n.id]=n};
+const connect=async()=>{const c=window.claude;if(!c?.use)return;const[db,user]=await Promise.all([c.use('db'),c.use('user')]);if(!db||!user)return;const me=await user.id();if(!me)return;
+  col=db.collection('data/users/'+me);
+  col.onSnapshot(s=>{let ch=0;for(const d of s.docs){const j=d.data();if(!j?.id)continue;if(!jobs[j.id]||j.updated>jobs[j.id].updated){take(JSON.parse(JSON.stringify(j)));ch=1}}
+    if(!s.metadata?.fromCache){where='account';for(const id in jobs)if(jobs[id].dirty||!s.docs.some(d=>d.id==id)){jobs[id].dirty=1;push(id)}}
+    if(ch){ls.set('jobs',jobs);if(!/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)&&!$('dlg').open&&/^#job/.test(location.hash))route(1)}status();bar()},()=>{where='error';status()})};
+
+const live=()=>Object.values(jobs).filter(j=>!j.deleted).sort((a,b)=>(a.done?1:0)-(b.done?1:0)||b.updated-a.updated);
+const newJob=(name,client='')=>{const j={id:uid(),name:name.trim(),client,addr:'',notes:'',rate:'',markup:'',gst:true,hours:[],items:[],calcs:[],run:null,done:false,created:Date.now()};save(j);return j};
+let tt;const toast=(m,undo)=>{const t=$('toast');t.innerHTML=`<span>${esc(m)}</span>`+(undo?'<button>Undo</button>':'');t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,undo?7000:3500);if(undo)t.querySelector('button').onclick=()=>{t.hidden=true;undo()}};
+const hms=ms=>{const s=Math.max(0,Math.floor(ms/1000));return Math.floor(s/3600)+':'+[s%3600/60|0,s%60].map(x=>String(x).padStart(2,'0')).join(':')};
+const bar=()=>{const j=live().find(j=>j.run);$('run').hidden=!j;if(j){$('runjob').textContent=j.name;$('runjob').href='#job-'+j.id;$('runt').textContent=hms(Date.now()-j.run)}const c=$('clock');if(c){const k=jobs[c.dataset.j];c.textContent=k?.run?hms(Date.now()-k.run):'0:00:00'}};
+const stop=j=>{const m=Math.max(1,Math.round((Date.now()-j.run)/60000));j.hours.unshift({id:uid(),date:day(new Date(j.run)),h:Math.round(m/60*100)/100,note:''});j.run=null;save(j)};
+const start=j=>{const o=live().find(x=>x.run);if(o)stop(o);j.run=Date.now();save(j);if(o)toast('Stopped the clock on '+o.name)};
+const totals=j=>{const h=j.hours.reduce((a,x)=>a+num(x.h),0),lab=h*num(j.rate),mat=j.items.reduce((a,x)=>a+num(x.qty)*num(x.cost),0),mk=mat*num(j.markup)/100,sub=lab+mat+mk,gst=j.gst?sub*.1:0;return{h,lab,mat,mk,sub,gst,tot:sub+gst}};
+
+const head=(h,s='',back)=>`<header class="tape"><div class="in"><div class="top">${back?`<a href="${back[0]}" style="color:inherit;font-weight:600;min-height:44px;display:grid;align-items:center">‹ ${back[1]}</a>`:'<b>Tradie toolbox</b>'}<claude-share></claude-share></div><h1>${esc(h)}</h1>${s}</div></header>`;
+
+/* Tools */
+const TR=[...new Set(TOOLS.map(t=>t.t))],card=t=>`<a href="#${t.id}"><b>${t.n}</b><small>${t.b}</small></a>`;
+const listTools=()=>{const w=q.toLowerCase().split(/\s+/).filter(Boolean),hit=t=>w.every(x=>(t.n+' '+t.b+' '+t.t).toLowerCase().includes(x)),g=(h,a)=>a.length?`<section class="group"><h2>${h}</h2><div class="tools">${a.map(card).join('')}</div></section>`:'';
+  const rec=!q&&trade=='All'?recent.map(i=>TOOLS.find(t=>t.id==i)).filter(Boolean):[];
+  $('list').innerHTML=(g('Used lately',rec)+TR.filter(t=>q||trade=='All'||t==trade).map(t=>g(t,TOOLS.filter(x=>x.t==t&&hit(x)))).join(''))||`<div class="empty"><h3>No tool for “${esc(q)}”</h3><p>Try a simpler word, like slab, pipe or volts.</p></div>`;
+  for(const b of document.querySelectorAll('.chips button'))b.setAttribute('aria-pressed',b.textContent==(q?'All':trade))};
+const tools=()=>{app.innerHTML=head('What are you working out?','<input id="find" type="search" aria-label="Find a tool" placeholder="Find a tool: stairs, slab, volts" autocomplete="off">')+`<div class="in"><div class="chips" role="group" aria-label="Trade">${['All',...TR].map(t=>`<button>${t}</button>`).join('')}</div><div id="list"></div><footer><p class="mute">Answers are a guide only. Check the current code and standards for your state, and the maker's instructions, before you cut, order or connect anything.</p></footer></div>`;
+  $('find').value=q;$('find').oninput=e=>{q=e.target.value.trim();listTools()};document.querySelector('.chips').onclick=e=>{if(e.target.tagName=='BUTTON'){trade=e.target.textContent;q=$('find').value='';listTools()}};listTools()};
+
+const pic=d=>{if(!d)return'';const T=(x,y,s,a='middle')=>`<text x="${x}" y="${y}" text-anchor="${a}">${s}</text>`,L=(p,c='var(--ink)',w=2.5)=>`<path d="${p}" fill="none" stroke="${c}" stroke-width="${w}"/>`;let b='';
+  if(d.k=='stair'){const k=Math.min(300/Math.max(d.run,1),150/d.h),x0=36,y0=184;let p=`M${x0} ${y0}`;for(let i=0;i<d.n;i++){p+=`v${-d.R*k}`;if(i<d.n-1)p+=`h${d.g*k}`}const X=x0+d.run*k,Y=y0-d.h*k;b=`<path d="${p}h30V${y0}z" fill="var(--tape)"/>`+L(p+'h30')+L(`M${x0} ${y0+8}H${X}`,'var(--red)',2)+T((x0+X)/2,y0+24,'Run '+r(d.run))+L(`M${X+42} ${Y}V${y0}`,'var(--red)',2)+T(X+50,(Y+y0)/2,'Rise '+r(d.h),'start')}
+  if(d.k=='raf'){const a=rad(d.p),h=Math.min(130,130*Math.tan(a)),w=h/Math.tan(a),y=170;b=`<path d="M${200-w} ${y}L200 ${y-h}L${200+w} ${y}z" fill="var(--tape)"/>`+L(`M${200-w*1.12} ${y+h*.12}L200 ${y-h}L${200+w*1.12} ${y+h*.12}`,'var(--ink)',4)+L(`M${200-w} ${y}H${200+w}`,'var(--red)',2)+T(200,y+22,'Span '+r(d.s))+T(200+w/2+12,y-h/2-8,r(d.L),'start')+`<text x="${200-w*.72}" y="${y-5}" text-anchor="start" style="fill:#171814">${h>40?r(d.p,1)+'°':''}</text>`}
+  if(d.k=='gap'){if(!d.n||d.n>60)return'';const k=360/d.w;b=`<path d="M20 40h360v6H20zM20 150h360v6H20z" fill="var(--ink)"/>`;for(let i=0;i<d.n;i++)b+=`<rect x="${20+(d.g*(i+1)+d.i*i)*k}" y="46" width="${Math.max(1,d.i*k)}" height="104" fill="var(--tape)" stroke="var(--ink)" stroke-width="${d.n>25?.5:1.2}"/>`;b+=L(`M20 172h${d.g*k}`,'var(--red)',4)+T(20,192,'Gap '+r(d.g,1)+' mm','start')}
+  if(d.k=='bend'){const a=rad(d.a),h=Math.min(90,170*Math.tan(a)),w=h/Math.tan(a),x=200-w/2,y=150;b=L(`M20 ${y}H${x}L${x+w} ${y-h}H380`,'var(--ink)',16)+L(`M20 ${y}H${x}L${x+w} ${y-h}H380`,'var(--tape)',11)+L(`M${x} ${y-15}v30M${x+w} ${y-h-15}v30`,'var(--red)',3)+T(x+6,y+34,'Mark 1')+T(x+w,y-h-22,'Mark 2')+T(x+w/2+24,y-h/2+26,r(d.m)+' mm','start')+T(374,y-h+32,d.a+'° bends','end')}
+  if(d.k=='res'){const c=x=>x==-1?'#c9a227':x==-2?'#b9bcc0':HEX[x],t={5:'#c9a227',10:'#b9bcc0',1:HEX[1],2:HEX[2],20:'none'}[d.t];b=L('M20 105H380','var(--mute)',6)+`<rect x="85" y="60" width="230" height="90" rx="26" fill="#e3cfa2" stroke="#171814" stroke-width="2"/>`+[[120,c(d.a)],[160,c(d.b)],[200,c(d.m)],[268,t]].map(([x,f])=>`<rect x="${x}" y="61" width="20" height="88" fill="${f}"/>`).join('')}
+  return`<svg viewBox="0 0 400 215" aria-hidden="true">${b}</svg>`};
+const tool=t=>{recent=[t.id,...recent.filter(x=>x!=t.id)].slice(0,4);ls.set('recent',recent);const raw=inputs[t.id]??={};
+  app.innerHTML=head(t.n,`<p>${t.b}</p>`,['#tools','All tools'])+`<div class="in calc"><form class="fields" autocomplete="off">${t.f.map(f=>{const id=`${t.id}-${f.k}`,v=raw[f.k]??f.d??'';return`<label for="${id}"${f.w||f.text||f.area?' class="w"':''}>${f.l}${f.opts?`<select id="${id}" data-k="${f.k}">${f.opts.map(o=>`<option value="${esc(o[0])}"${o[0]==v?' selected':''}>${o[1]}</option>`).join('')}</select>`:f.area?`<textarea id="${id}" data-k="${f.k}">${esc(v)}</textarea>`:`<span class="unit"><input id="${id}" data-k="${f.k}"${f.text||f.neg?'':' inputmode="decimal"'} value="${esc(v)}" placeholder="${f.ph||''}">${f.u?`<i>${f.u}</i>`:''}</span>`}</label>`}).join('')}<button type="button" class="link w" id="reset" style="justify-self:start">Back to example numbers</button></form><div class="out" id="out" aria-live="polite"></div></div>`;
+  const draw=()=>{const o=work(t,raw);$('out').innerHTML=o.err?`<div class="empty" style="margin:0"><h3>${esc(o.err)}</h3></div>`:`<div class="blade tape"><p>${esc(o.l)}</p><p class="big">${esc(o.v)}${o.u?`<span>${esc(o.u)}</span>`:''}</p></div>${o.warn?`<p class="warn">${esc(o.warn)}</p>`:''}${pic(o.d)}<dl>${o.rows.map(x=>`<div><dt>${esc(x[0])}</dt><dd>${esc(x[1])}</dd></div>`).join('')}</dl><div class="acts"><button class="go" id="keep">Save to a job</button></div>${o.note?`<p class="mute">${esc(o.note)}</p>`:''}<p class="mute">Guide only.${t.t=='Electrical'?' Fixed wiring is licensed work.':''}</p>`;
+    if(!o.err)$('keep').onclick=()=>keep(t,o,raw)};
+  const f=app.querySelector('form');f.onsubmit=e=>e.preventDefault();
+  f.oninput=e=>{const k=e.target.dataset.k;if(!k)return;raw[k]=e.target.value;
+    if(k=='p'&&t.f.some(x=>x.k=='V')){const V=$(t.id+'-V'),n={1:'230',3:'400',dc:'12'}[raw.p];V.value=raw.V=n} // supply type sets the usual voltage
+    ls.set('inputs',inputs);draw()};
+  $('reset').onclick=()=>{inputs[t.id]={};ls.set('inputs',inputs);tool(t)};draw()};
+
+const keep=(t,o,raw)=>{const js=live().filter(j=>!j.done),d=$('dlg');
+  d.innerHTML=`<form method="dialog"><h2 id="dlgh">Save to a job</h2><p>${esc(t.n)}: ${esc(o.l)} ${esc(o.v)} ${esc(o.u)}</p>${js.length?`<label for="k-job">Job<select id="k-job">${js.map(j=>`<option value="${esc(j.id)}">${esc(j.name)}</option>`).join('')}<option value="">New job</option></select></label>`:''}<label for="k-new" id="k-nl"${js.length?' hidden':''}>New job name<input id="k-new" maxlength="80" placeholder="Smith St deck"></label>${o.mat?`<label class="chk" for="k-mat"><input type="checkbox" id="k-mat" checked>Add to materials: ${esc(o.mat[1])} × ${esc(o.mat[0])}</label>`:''}<div class="acts"><button class="go" id="k-ok" value="ok">Save</button><button value="no" formnovalidate>Cancel</button></div></form>`;
+  const s=$('k-job'),n=$('k-new');if(s)s.onchange=()=>{$('k-nl').hidden=!!s.value;if(!s.value)n.focus()};
+  d.querySelector('form').onsubmit=e=>{if(e.submitter?.value=='no')return;let j=s?.value&&jobs[s.value];if(!j){if(!n.value.trim()){e.preventDefault();n.focus();return}j=newJob(n.value)}
+    j.calcs.unshift({id:uid(),tool:t.id,l:o.l,v:String(o.v),u:o.u,raw:{...Object.fromEntries(t.f.map(f=>[f.k,f.d??''])),...raw},ts:Date.now()});if(o.mat&&$('k-mat').checked)j.items.push({id:uid(),name:o.mat[0],qty:String(o.mat[1]),cost:'',got:false});save(j);toast('Saved to '+j.name)};
+  d.showModal()};
+
+/* Jobs */
+const jobsPage=()=>{const a=live();app.innerHTML=head('Jobs','<form id="nj" style="display:flex;gap:8px"><input id="nj-name" aria-label="New job name" maxlength="80" placeholder="New job, like Smith St deck" autocomplete="off"><button class="dark">Add</button></form>')+`<div class="in">${a.length?`<div class="jobs" style="padding-top:10px">${a.map(j=>{const t=totals(j),left=j.items.filter(i=>!i.got).length;return`<a href="#job-${j.id}"><b>${esc(j.name)}${j.done?' (finished)':''}</b><small>${[j.client&&esc(j.client),r(t.h,2)+' h',left?left+' to buy':'',t.tot?money(t.tot):'',j.run?'Clock running':''].filter(Boolean).join(', ')}</small></a>`}).join('')}</div>`:`<div class="empty"><h2>No jobs yet</h2><p>Add one above. Each job keeps your hours, shopping list, saved answers and notes, and adds up the price.</p></div>`}<footer><p class="mute" id="where"></p></footer></div>`;
+  const i=$('nj-name');i.value=drafts['nj-name']||'';$('nj').onsubmit=e=>{e.preventDefault();if(!i.value.trim())return i.focus();drafts={};location.hash='job-'+newJob(i.value).id};status()};
+
+const text=j=>{const t=totals(j),o=[j.name,j.client,j.addr].filter(Boolean);if(j.hours.length)o.push('','Hours: '+r(t.h,2),...j.hours.map(h=>`- ${nice(h.date)}: ${h.h} h${h.note?', '+h.note:''}`));if(j.items.length)o.push('','Materials:',...j.items.map(i=>`- ${i.qty||1} × ${i.name}${i.got?' (got it)':''}`));if(j.calcs.length)o.push('','Measurements:',...j.calcs.map(c=>`- ${TOOLS.find(t=>t.id==c.tool)?.n||''}: ${c.l} ${c.v} ${c.u}`));if(j.notes)o.push('','Notes:',j.notes);if(t.tot)o.push('','Total'+(j.gst?' inc GST':'')+': '+money(t.tot));return o.join('\n')};
+const job=j=>{const F=(k,l,x='')=>`<label for="j-${k}">${l}<input id="j-${k}" data-j="${k}" value="${esc(j[k])}" autocomplete="off" ${x}></label>`;
+  app.innerHTML=head(j.name,j.client||j.addr?`<p>${esc([j.client,j.addr].filter(Boolean).join(', '))}</p>`:'',['#jobs','All jobs'])+`<div class="in job">
+<section><h2>Hours</h2><p class="num clock" id="clock" data-j="${j.id}">0:00:00</p><button class="go" id="ck"></button><div id="hrs"></div><form class="add" id="ah" style="grid-template-columns:minmax(0,1fr) 92px"><input id="ah-d" type="date" aria-label="Date"><input id="ah-h" aria-label="Hours" placeholder="Hours" inputmode="decimal"><button>Add hours by hand</button></form></section>
+<section><h2>Materials</h2><div id="mats"></div><form class="add" id="am"><input id="am-n" aria-label="Item" placeholder="Item" maxlength="120"><input id="am-q" aria-label="Quantity" placeholder="Qty" inputmode="decimal"><input id="am-c" aria-label="Cost each, before GST" placeholder="$ each" inputmode="decimal"><button>Add to list</button></form></section>
+<section><h2>Saved answers</h2><div id="cs"></div></section>
+<section><h2>Notes</h2><textarea id="j-notes" data-j="notes" aria-label="Notes" placeholder="Gate code, paint colour, what's left to do">${esc(j.notes)}</textarea></section>
+<section><h2>Price</h2><div class="fields">${F('rate','Hourly rate, before GST','inputmode="decimal" placeholder="$"')}${F('markup','Markup on materials, %','inputmode="decimal" placeholder="0"')}</div><label class="chk" for="j-gst"><input type="checkbox" id="j-gst"${j.gst?' checked':''}>Add 10% GST</label><dl class="tot" id="tot"></dl><button class="go" id="copy">Copy job summary</button></section>
+<section><h2>Details</h2>${F('name','Job name','maxlength="80"')}${F('client','Customer')}${F('addr','Address')}<div class="acts"><button id="fin"></button><button id="rm">Delete job</button></div><p class="mute" id="where"></p></section></div>`;
+  const up2=()=>{save(j);parts()},none=s=>`<p class="mute">${s}</p>`;
+  const tot=()=>{const t=totals(j);$('tot').innerHTML=[['Labour, '+r(t.h,2)+' h',t.lab],['Materials',t.mat],...(t.mk?[['Markup',t.mk]]:[]),...(j.gst?[['GST',t.gst]]:[]),['Total',t.tot]].map(x=>`<div><dt>${x[0]}</dt><dd>${money(x[1])}</dd></div>`).join('')};
+  const parts=()=>{$('ck').textContent=j.run?'Stop the clock':'Start the clock';$('fin').textContent=j.done?'Reopen job':'Mark finished';
+    $('hrs').innerHTML=j.hours.map(h=>`<div class="row" data-l="hours" data-i="${h.id}"><div class="f"><b>${nice(h.date)}</b><div class="s"><input id="n-${h.id}" data-f="note" value="${esc(h.note)}" placeholder="What you did" aria-label="What you did" style="min-height:44px;font-size:16px"></div></div><label>h<input id="h-${h.id}" data-f="h" value="${esc(h.h)}" inputmode="decimal" aria-label="Hours"></label><button class="del" aria-label="Delete hours">×</button></div>`).join('')||none('No hours yet.');
+    $('mats').innerHTML=j.items.map(i=>`<div class="row${i.got?' got':''}" data-l="items" data-i="${i.id}"><input type="checkbox" data-f="got"${i.got?' checked':''} aria-label="Got ${esc(i.name)}"><div class="f"><input class="nm" data-f="name" value="${esc(i.name)}" aria-label="Item"><div class="s"><label>Qty<input data-f="qty" value="${esc(i.qty)}" inputmode="decimal"></label><label>$ each<input data-f="cost" value="${esc(i.cost)}" inputmode="decimal"></label></div></div><button class="del" aria-label="Delete ${esc(i.name)}">×</button></div>`).join('')||none('Nothing on the list. Calculators can add to it for you.');
+    $('cs').innerHTML=j.calcs.map(c=>{const t=TOOLS.find(t=>t.id==c.tool);return`<div class="row" data-l="calcs" data-i="${c.id}"><div class="f"><b>${esc(t?.n)}</b><span>${esc(c.l)} ${esc(c.v)} ${esc(c.u)}</span></div>${t?'<button class="open">Open</button>':''}<button class="del" aria-label="Delete answer">×</button></div>`}).join('')||none('Use “Save to a job” on any calculator.');tot();bar()};
+  $('ah-d').value=drafts['ah-d']||day();for(const k of['ah-h','am-n','am-q','am-c'])$(k).value=drafts[k]||'';
+  $('ck').onclick=()=>{j.run?stop(j):start(j);parts()};
+  $('ah').onsubmit=e=>{e.preventDefault();const h=num($('ah-h').value);if(!h||!$('ah-d').value)return $('ah-h').focus();j.hours.push({id:uid(),date:$('ah-d').value,h,note:''});j.hours.sort((a,b)=>b.date.localeCompare(a.date));$('ah-h').value='';drafts={};up2()};
+  $('am').onsubmit=e=>{e.preventDefault();const n=$('am-n').value.trim();if(!n)return $('am-n').focus();j.items.push({id:uid(),name:n,qty:$('am-q').value.trim()||'1',cost:$('am-c').value.trim(),got:false});for(const k of['am-n','am-q','am-c'])$(k).value='';drafts={};up2();$('am-n').focus()};
+  const box=app.querySelector('.job');
+  box.oninput=e=>{const x=e.target,w=x.closest('.row');if(x.dataset.j){j[x.dataset.j]=x.value;if(x.dataset.j=='name'){j.name=x.value.trim()||'Untitled job';app.querySelector('h1').textContent=j.name}save(j);tot()}
+    else if(x.id=='j-gst'){j.gst=x.checked;save(j);tot()}
+    else if(w&&x.dataset.f){const it=j[w.dataset.l].find(i=>i.id==w.dataset.i);if(!it)return;it[x.dataset.f]=x.type=='checkbox'?x.checked:x.value;if(x.type=='checkbox')w.classList.toggle('got',x.checked);save(j);tot()}};
+  box.addEventListener('click',e=>{const w=e.target.closest('.row');if(!w)return;const a=j[w.dataset.l],i=a.findIndex(x=>x.id==w.dataset.i);if(i<0)return;if(e.target.className=='del'){const[x]=a.splice(i,1);up2();toast('Deleted',()=>{a.splice(i,0,x);save(j);location.hash=='#job-'+j.id&&parts()})}if(e.target.className=='open'){inputs[a[i].tool]={...a[i].raw};ls.set('inputs',inputs);location.hash=a[i].tool}});
+  $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(text(j));toast('Copied. Paste it into a text or email.')}catch{const d=$('dlg');d.innerHTML=`<form method="dialog"><h2 id="dlgh">Job summary</h2><textarea style="min-height:240px" readonly aria-label="Job summary">${esc(text(j))}</textarea><button class="go">Close</button></form>`;d.showModal();d.querySelector('textarea').select()}};
+  $('fin').onclick=()=>{if(!j.done&&j.run)stop(j);j.done=!j.done;up2();toast(j.done?'Job finished':'Job reopened')};
+  $('rm').onclick=()=>{j.deleted=true;save(j);location.hash='jobs';toast('Deleted '+j.name,()=>{j.deleted=false;save(j);location.hash='job-'+j.id})};
+  parts();status()};
+
+const route=keepY=>{const h=decodeURIComponent(location.hash.slice(1)),t=TOOLS.find(t=>t.id==h),j=h.startsWith('job-')&&jobs[h.slice(4)],js=h.startsWith('job');
+  for(const[n,on]of[['n1',!js],['n2',js]])on?$(n).setAttribute('aria-current','page'):$(n).removeAttribute('aria-current');
+  t?tool(t):j&&!j.deleted?job(j):js?jobsPage():tools();document.title=t?t.n:j&&!j.deleted?'Job':'Tradie toolbox';if(!keepY)scrollTo(0,0);bar()};
+addEventListener('hashchange',()=>{if(location.hash!='#toast'){drafts={};route()}});
+addEventListener('input',e=>{if(/^(ah|am|nj)-/.test(e.target.id))drafts[e.target.id]=e.target.value});
+$('runstop').onclick=()=>{const j=live().find(j=>j.run);if(j){stop(j);toast('Hours saved to '+j.name);if(location.hash=='#job-'+j.id)route(1);else if(location.hash=='#jobs')route(1)}};
+addEventListener('storage',e=>{if(e.key=='tt-jobs'){const o=ls.get('jobs',{});for(const k in o)if(!jobs[k]||o[k].updated>jobs[k].updated)take(o[k]);bar()}});
+setInterval(bar,1000);
+const hot=window.claude?.hot,begin=d=>{drafts=d?.drafts||{};q=d?.q||'';trade=d?.trade||'All';route()};
+hot?.snapshot?.(()=>({drafts,q,trade}));hot?.ready?hot.ready(begin):begin(hot?.data);
+connect().catch(()=>{});
+}
+</script></body></html>
